@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow — Smart Student Study Planner</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="script.js"></script>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white font-bold shadow-md">
+                <i class="fa-solid fa-graduation-cap text-base"></i>
+            </div>
+            <span class="font-bold text-lg tracking-tight">StudyFlow</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="mobileThemeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Toggle theme">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+            </button>
+            <button id="mobileMenuBtn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="Open menu">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 lg:static lg:flex lg:flex-col justify-between transition-transform duration-300 ease-in-out">
+        <div class="p-6">
+            <!-- Brand Logo -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/25">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-xl tracking-tight leading-none">StudyFlow</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Smart Student Planner</p>
+                    </div>
+                </div>
+                <button id="closeSidebarBtn" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-1.5" id="navMenu">
+                <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span>Dashboard Overview</span>
+                </button>
+                <button data-tab="tasks" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                    <i class="fa-solid fa-list-check w-5 text-center"></i>
+                    <span>Tasks & Courses</span>
+                    <span id="sidebarPendingBadge" class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0</span>
+                </button>
+                <button data-tab="scheduler" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                    <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+                    <span>Smart Daily Plan</span>
+                </button>
+                <button data-tab="focus" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                    <i class="fa-solid fa-stopwatch w-5 text-center"></i>
+                    <span>Pomodoro Focus</span>
+                    <span id="sidebarTimerIndicator" class="ml-auto w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse hidden"></span>
+                </button>
+                <button data-tab="analytics" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                    <i class="fa-solid fa-chart-line w-5 text-center"></i>
+                    <span>Subject Analytics</span>
+                </button>
+            </nav>
+
+            <!-- Quick Active Focus Mini Card -->
+            <div class="mt-8 p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-950 text-white shadow-md border border-slate-700/50">
+                <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+                    <span class="font-medium uppercase tracking-wider">Focus Status</span>
+                    <span id="miniTimerStatus" class="px-2 py-0.5 rounded-full bg-brand-500/30 text-brand-300 font-semibold">Ready</span>
+                </div>
+                <div id="miniTimerDisplay" class="text-2xl font-extrabold tracking-tight my-1 font-mono">25:00</div>
+                <p id="miniTimerTask" class="text-xs text-slate-400 truncate mb-3">No active task selected</p>
+                <button onclick="switchTab('focus')" class="w-full py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-play text-[10px]"></i> Open Focus Timer
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Sidebar Controls -->
+        <div class="p-6 border-t border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Appearance</span>
+                <button id="desktopThemeToggle" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                    <i class="fa-solid fa-moon dark:hidden text-slate-600"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+                    <span class="dark:hidden">Dark Mode</span>
+                    <span class="hidden dark:inline">Light Mode</span>
+                </button>
+            </div>
+            <div class="flex gap-2">
+                <button id="loadSampleBtn" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 transition" title="Restore sample student data">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Demo Data
+                </button>
+                <button id="clearAllDataBtn" class="flex-1 py-2 px-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-xs font-medium text-rose-600 dark:text-rose-400 transition" title="Clear all saved data">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Reset All
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- Top Page Header & Quick Action -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div>
+                <p id="currentDateDisplay" class="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400 mb-1"></p>
+                <h2 id="pageTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Dashboard Overview</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <button onclick="openTaskModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Add Study Task</span>
+                </button>
+                <button onclick="switchTab('scheduler'); generateSmartSchedule();" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-brand-500"></i>
+                    <span>Smart Plan</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 1: DASHBOARD OVERVIEW ==================== -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+            <!-- Summary Stats Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Total Tasks -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Tasks</span>
+                        <div class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="statTotalTasks" class="text-3xl font-extrabold">0</span>
+                        <span id="statPendingText" class="text-xs font-medium text-slate-500 dark:text-slate-400">0 pending</span>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-500 dark:text-slate-400">Completion Rate</span>
+                            <span id="statCompletionPct" class="font-semibold text-brand-600 dark:text-brand-400">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="statCompletionBar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Completed Tasks -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Completed Tasks</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="statCompletedTasks" class="text-3xl font-extrabold">0</span>
+                        <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">tasks finished</span>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-500 dark:text-slate-400">High Priority Done</span>
+                            <span id="statHighPriorityDone" class="font-semibold text-emerald-600 dark:text-emerald-400">0/0</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="statHighPriorityBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Hours Logged -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Study Hours Logged</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="statStudyHours" class="text-3xl font-extrabold">0.0h</span>
+                        <span id="statStudyMinutes" class="text-xs font-medium text-slate-500 dark:text-slate-400">(0 mins)</span>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-500 dark:text-slate-400">Weekly Goal (<span id="dashGoalTarget">15</span>h)</span>
+                            <span id="statGoalPct" class="font-semibold text-amber-600 dark:text-amber-400">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="statGoalBar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Deadlines -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Upcoming Deadlines</span>
+                        <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                            <i class="fa-solid fa-calendar-exclamation"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="statUpcomingCount" class="text-3xl font-extrabold">0</span>
+                        <span class="text-xs font-medium text-rose-600 dark:text-rose-400">due within 3 days</span>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-500 dark:text-slate-400">Next Due</span>
+                            <span id="statNextDueLabel" class="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[130px]">None</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="statUrgencyBar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Middle Section: Priority Tasks & Today's Smart Plan Preview -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Urgent & Upcoming Tasks -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h3 class="text-lg font-bold">Priority & Upcoming Tasks</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Sorted by urgency and deadline</p>
+                        </div>
+                        <button onclick="switchTab('tasks')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                            View All Tasks <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <div id="dashboardPriorityList" class="space-y-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Today's Study Blocks & Subject Overview -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- Quick Smart Schedule Widget -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold">Today's Smart Plan</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Auto-scheduled study blocks</p>
+                            </div>
+                            <button onclick="switchTab('scheduler')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                                Customize
+                            </button>
+                        </div>
+                        <div id="dashboardSchedulePreview" class="space-y-2.5">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Subject Breakdown Mini Widget -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold">Course Progress</h3>
+                            <button onclick="switchTab('analytics')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                                Analytics
+                            </button>
+                        </div>
+                        <div id="dashboardSubjectBars" class="space-y-3.5">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: TASKS & COURSES MANAGER ==================== -->
+        <section id="tab-tasks" class="tab-section hidden space-y-6">
+            <!-- Course / Subject Pills Management Bar -->
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">My Subjects & Courses</h3>
+                    </div>
+                    <form id="addSubjectForm" class="flex items-center gap-2">
+                        <input type="text" id="newSubjectName" placeholder="New subject (e.g. Biology)" required class="px-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <input type="color" id="newSubjectColor" value="#6366f1" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0" title="Choose subject color">
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold hover:bg-slate-800 dark:hover:bg-slate-600 transition">
+                            + Course
+                        </button>
+                    </form>
+                </div>
+                <div id="subjectChipsContainer" class="flex flex-wrap gap-2">
+                    <!-- Subject badges rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Filter & Sort Controls -->
+            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Status Tabs -->
+                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start">
+                    <button data-status="all" class="status-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition">All</button>
+                    <button data-status="pending" class="status-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Pending</button>
+                    <button data-status="completed" class="status-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Completed</button>
+                </div>
+
+                <!-- Dropdown Filters & Search -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="relative flex-1 sm:flex-initial">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="taskSearchInput" placeholder="Search tasks..." class="w-full sm:w-44 pl-8 pr-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:outline-none">
+                    </div>
+
+                    <select id="filterSubjectSelect" class="px-3 py-2 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:outline-none">
+                        <option value="all">All Subjects</option>
+                    </select>
+
+                    <select id="filterPrioritySelect" class="px-3 py-2 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:outline-none">
+                        <option value="all">All Priorities</option>
+                        <option value="High">High Priority</option>
+                        <option value="Medium">Medium Priority</option>
+                        <option value="Low">Low Priority</option>
+                    </select>
+
+                    <select id="sortTasksSelect" class="px-3 py-2 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:outline-none">
+                        <option value="dueDate">Sort: Due Date</option>
+                        <option value="priority">Sort: Priority</option>
+                        <option value="duration">Sort: Duration</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tasks List Container -->
+            <div id="tasksListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Task cards rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: SMART DAILY SCHEDULE GENERATOR ==================== -->
+        <section id="tab-scheduler" class="tab-section hidden space-y-6">
+            <!-- Generator Configuration Card -->
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div class="space-y-1 max-w-xl">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-1">
+                            <i class="fa-solid fa-sparkles"></i> Intelligent Time-Blocking
+                        </div>
+                        <h3 class="text-xl font-bold">Smart Daily Schedule Generator</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">
+                            Automatically prioritizes your pending tasks by deadline urgency and priority weight, inserting healthy restorative breaks between study sessions.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Start Time</label>
+                            <input type="time" id="planStartTime" value="09:00" class="w-full px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Study Hours</label>
+                            <input type="number" id="planAvailableHours" min="1" max="14" step="0.5" value="4" class="w-full px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Break (mins)</label>
+                            <select id="planBreakDuration" class="w-full px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <option value="5">5 min break</option>
+                                <option value="10" selected>10 min break</option>
+                                <option value="15">15 min break</option>
+                            </select>
+                        </div>
+                        <button onclick="generateSmartSchedule(true)" class="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generated Schedule Summary Banner -->
+            <div id="scheduleSummaryBanner" class="hidden bg-gradient-to-r from-brand-600 to-violet-600 text-white p-5 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <div>
+                        <h4 id="scheduleBannerTitle" class="font-bold text-base">Your Optimized Study Plan is Ready</h4>
+                        <p id="scheduleBannerSubtitle" class="text-xs text-brand-100">0 study blocks scheduled with automatic breaks</p>
+                    </div>
+                </div>
+                <button onclick="copyScheduleToClipboard()" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition self-start sm:self-center flex items-center gap-2">
+                    <i class="fa-regular fa-copy"></i> Copy Plan
+                </button>
+            </div>
+
+            <!-- Timeline Blocks Container -->
+            <div id="smartTimelineContainer" class="space-y-3">
+                <!-- Schedule timeline blocks rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: INTEGRATED POMODORO FOCUS TIMER ==================== -->
+        <section id="tab-focus" class="tab-section hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Main Timer Card -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-8 text-center">
+                    <!-- Mode Selector Pills -->
+                    <div class="inline-flex p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-8">
+                        <button data-mode="focus" class="timer-mode-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm transition">
+                            Focus Session
+                        </button>
+                        <button data-mode="shortBreak" class="timer-mode-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                            Short Break
+                        </button>
+                        <button data-mode="longBreak" class="timer-mode-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                            Long Break
+                        </button>
+                    </div>
+
+                    <!-- Circular Progress Timer Ring -->
+                    <div class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto mb-8 flex items-center justify-center">
+                        <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="6" class="text-slate-100 dark:text-slate-800" />
+                            <circle id="timerProgressRing" cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="0" class="text-brand-600 transition-all duration-500" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="timerModeBadge" class="text-xs font-bold uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-1">Deep Focus</span>
+                            <div id="timerDisplay" class="text-5xl sm:text-6xl font-extrabold font-mono tracking-tight">25:00</div>
+                            <span id="timerSessionCount" class="text-xs text-slate-400 mt-2">Session #1 Today</span>
+                        </div>
+                    </div>
+
+                    <!-- Active Task Link Selector -->
+                    <div class="max-w-md mx-auto mb-6">
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 text-left">Linked Study Task (auto-logs study minutes)</label>
+                        <select id="focusTaskSelect" class="w-full px-4 py-3 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="">General Study Session (No specific task)</option>
+                        </select>
+                    </div>
+
+                    <!-- Timer Controls -->
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button id="timerStartPauseBtn" onclick="toggleTimer()" class="px-8 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition flex items-center gap-2.5">
+                            <i class="fa-solid fa-play"></i>
+                            <span>Start Focus</span>
+                        </button>
+                        <button onclick="resetTimer()" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition" title="Reset Timer">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                        <button onclick="completeSessionEarly()" class="px-4 py-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-400 text-xs font-bold transition" title="Log elapsed time now">
+                            <i class="fa-solid fa-check mr-1"></i> Finish & Log
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Custom Timer Durations & Recent Logs -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- Custom Durations Card -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                        <h3 class="text-base font-bold mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-brand-500"></i> Timer Customization (Minutes)
+                        </h3>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Focus</label>
+                                <input type="number" id="customFocusMins" min="1" max="120" value="25" class="w-full px-3 py-2 text-sm font-bold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Short Break</label>
+                                <input type="number" id="customShortMins" min="1" max="30" value="5" class="w-full px-3 py-2 text-sm font-bold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Long Break</label>
+                                <input type="number" id="customLongMins" min="5" max="60" value="15" class="w-full px-3 py-2 text-sm font-bold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            </div>
+                        </div>
+                        <button onclick="saveTimerSettings()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold transition">
+                            Apply Custom Durations
+                        </button>
+                    </div>
+
+                    <!-- Recent Focus History -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold">Recent Focus Logs</h3>
+                            <span id="totalLoggedBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400">0 mins total</span>
+                        </div>
+                        <div id="focusLogsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                            <!-- Logs rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: SUBJECT PROGRESS & ANALYTICS ==================== -->
+        <section id="tab-analytics" class="tab-section hidden space-y-6">
+            <!-- Weekly Study Goal Tracker -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-lg font-bold">Weekly Study Goal Tracker</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Track your cumulative study hours against your weekly target</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Weekly Target (hrs):</label>
+                        <input type="number" id="weeklyGoalInput" min="1" max="80" value="15" class="w-20 px-3 py-1.5 text-sm font-bold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <button onclick="updateWeeklyGoal()" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">Save</button>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                        <div>
+                            <span id="analyticsLoggedHours" class="text-3xl font-extrabold text-brand-600 dark:text-brand-400">0.0</span>
+                            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">/ <span id="analyticsGoalHours">15</span> hours completed</span>
+                        </div>
+                        <span id="analyticsGoalPercent" class="text-sm font-bold px-3 py-1 rounded-full bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">0%</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="analyticsGoalProgressBar" class="h-full bg-gradient-to-r from-brand-600 to-violet-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="analyticsGoalMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-3"></p>
+                </div>
+            </div>
+
+            <!-- Subject Breakdown Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Study Time Per Subject -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                    <h3 class="text-lg font-bold mb-1">Study Time by Subject</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Distribution of logged focus minutes across courses</p>
+                    <div id="subjectTimeChart" class="space-y-4">
+                        <!-- Bars rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Task Completion Per Subject -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                    <h3 class="text-lg font-bold mb-1">Task Completion by Subject</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Completed vs. total assigned tasks per course</p>
+                    <div id="subjectTaskChart" class="space-y-4">
+                        <!-- Bars rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Type Distribution -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                <h3 class="text-lg font-bold mb-4">Workload by Task Type</h3>
+                <div id="taskTypeGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <!-- Type cards rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== ADD / EDIT TASK MODAL ==================== -->
+    <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+                <h3 id="taskModalTitle" class="text-lg font-bold">Add Study Task</h3>
+                <button onclick="closeTaskModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="taskForm" class="p-6 space-y-4">
+                <input type="hidden" id="taskIdInput">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Task Title *</label>
+                    <input type="text" id="taskTitleInput" required placeholder="e.g., Complete Calculus Problem Set 4" class="w-full px-4 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Subject / Course *</label>
+                        <select id="taskSubjectInput" required class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <!-- Options populated dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Task Type *</label>
+                        <select id="taskTypeInput" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="Assignment">Assignment</option>
+                            <option value="Exam Prep">Exam Prep</option>
+                            <option value="Reading">Reading</option>
+                            <option value="Project">Project</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Priority *</label>
+                        <select id="taskPriorityInput" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="High">High</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Due Date *</label>
+                        <input type="date" id="taskDueDateInput" required class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Est. Mins *</label>
+                        <input type="number" id="taskDurationInput" min="10" max="480" step="5" value="45" required class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Notes / Study Goals (Optional)</label>
+                    <textarea id="taskNotesInput" rows="2" placeholder="Key chapters, formulas, or submission details..." class="w-full px-4 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeTaskModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md shadow-brand-600/20 transition">
+                        Save Study Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM CONFIRMATION MODAL (No confirm()) ==================== -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-sm w-full p-6">
+            <div class="w-11 h-11 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmModalTitle" class="text-lg font-bold mb-1">Are you sure?</h3>
+            <p id="confirmModalMessage" class="text-xs text-slate-500 dark:text-slate-400 mb-6">This action cannot be undone.</p>
+            <div class="flex justify-end gap-2.5">
+                <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Cancel</button>
+                <button id="confirmProceedBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+</body>
+</html>
